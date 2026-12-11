@@ -1,0 +1,255 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Two-Sided 50-Digit Bounds on the Brezis-Gallouet-Wainger Constant C_16a"
+  description: >-
+    Self-contained Lean 4.36.0 + Mathlib v4.36.0 formalization establishing
+    unconditional two-sided 50-decimal-digit bounds on the sharp
+    Brezis-Gallouet-Wainger remainder constant C_16a on the 2D flat torus:
+    2.15622552815421295612277864548108101727619762889530 <= C_16a <=
+    2.15622552815421295612277864548108101727619762889531, improving on the
+    prior 18-digit candidate bounds of Patankar (2026, [Pat2026d]*) by 32
+    decimal digits on both sides. Combines an exact 1D Fourier row-sum
+    reduction of the 2D lattice sum G(mu), term-by-term differentiation,
+    scaled Hurwitz-zeta shifted-polynomial enclosures, local completing-the-square
+    concavity at the peak, a 111-interval coarse cover on [1, 2^22], and an
+    analytic tail bound for delta >= 2^22. All steps are proved in Lean 4.36.0
+    using only standard axioms [propext, Classical.choice, Quot.sound] without
+    native_decide.
+  authors:
+    - "G. Du"
+  license: "CC-BY-NC-SA-4.0"
+  responsible_maintainers:
+    - "G. Du"
+
+classification:
+  arxiv:
+    - "math.AP"
+    - "math.FA"
+  msc2020:
+    - "35A23"
+    - "46E35"
+    - "65G20"
+
+sources:
+  - title: "Exact 1D Fourier Row-Sum Reduction and 50-Digit Two-Sided Certificate for C_16a"
+    authors:
+      - "G. Du"
+    type: "original-proof"
+    location: "Challenge.lean: BrezisGallouetC16a.c16a_bgw_two_sided_bound"
+    relationship: "other"
+    author_endorsement: "participated"
+    note: >-
+      Original 50-decimal-digit two-sided rigorous proof combining exact 1D
+      row-sum reduction, scaled Hurwitz zeta enclosures, and local concavity.
+      Checked against teorth/optimizationproblems constants/16a.md (December 2026);
+      novelty relative to unpublished manuscripts outside indexed repositories
+      is not claimed.
+  - title: "Optimization Problems: Constant 16a (Brezis-Gallouet-Wainger remainder constant on the 2D torus)"
+    contributors:
+      - name: "Terence Tao"
+        role: "maintainer"
+    id: "https://teorth.github.io/optimizationproblems/constants/16a.html"
+    type: "other"
+    location: "https://github.com/teorth/optimizationproblems/blob/main/constants/16a.md"
+    relationship: "background"
+    note: >-
+      Public problem table defining C_16a and tracking lower and upper bounds.
+  - title: "Nonlinear Schrodinger evolution equations"
+    authors:
+      - "Haim Brezis"
+      - "Thierry Gallouet"
+    id: "doi:10.1016/0362-546x(80)90068-1"
+    type: "paper"
+    location: "Nonlinear Analysis: Theory, Methods & Applications 4 (1980), 677-681"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Introduces the critical 2D logarithmic Sobolev embedding inequality.
+  - title: "Brezis-Gallouet-Wainger type inequality with a double logarithmic term in the Holder space"
+    authors:
+      - "Kei Morii"
+      - "Tokushi Sato"
+      - "Hidemitsu Wadade"
+    id: "doi:10.1016/j.na.2010.05.012"
+    type: "paper"
+    location: "Nonlinear Analysis 73 (2010), 1747-1766"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Studies sharp constants in Brezis-Gallouet-Wainger inequalities.
+  - title: "Asymptotic expansions and extremals for the critical Sobolev and Gagliardo-Nirenberg inequalities on a torus"
+    authors:
+      - "Michele V. Bartuccelli"
+      - "Jonathan H. B. Deane"
+      - "Sergey Zelik"
+    id: "arxiv:1012.2061"
+    type: "paper"
+    location: "Proceedings of the Royal Society of Edinburgh Section A 143 (2013), 445-482"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Theorem 3.8 sharp variational formulation for C_16a on the 2D torus.
+  - title: "Rigorous lower bounds for constants 16a, 20a, 20c and 70a, and an upper bound for 23b"
+    authors:
+      - "V. Patankar"
+    id: "https://github.com/vidigoat/optimization-records/tree/main/tao"
+    type: "other"
+    location: "https://github.com/vidigoat/optimization-records/tree/main/tao"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Prior unstarred lower bound 2.156224 [Pat2026].
+  - title: "Exact fixed-point certificate for C_16 >= 2.156225504"
+    authors:
+      - "V. Patankar"
+    id: "https://github.com/vidigoat/optimization-records/tree/08c6bfdfca86e7935ddaaa5766ced63abf2a17bc/tao/certificates/bgw_exact"
+    type: "other"
+    location: "https://github.com/vidigoat/optimization-records/tree/08c6bfdfca86e7935ddaaa5766ced63abf2a17bc/tao/certificates/bgw_exact"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Prior starred lower bound 2.156225504* [Pat2026b].
+  - title: "C_16 to 14 digits: 2.15622552815421 <= C_16 <= 2.15622552815422"
+    authors:
+      - "V. Patankar"
+    id: "https://github.com/vidigoat/optimization-records/tree/5da2dc1f4c5294a3f3bcb8fb1596580dfbaecec6/tao/certificates/c16_pinned"
+    type: "other"
+    location: "https://github.com/vidigoat/optimization-records/tree/5da2dc1f4c5294a3f3bcb8fb1596580dfbaecec6/tao/certificates/c16_pinned"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Prior starred 14-digit two-sided bounds [Pat2026c].
+  - title: "C_16 to 18 digits: 2.156225528154212956 <= C_16 <= 2.15622552815421296"
+    authors:
+      - "V. Patankar"
+    id: "https://github.com/vidigoat/optimization-records/tree/1e8e7869fce3e273f3e0cdd59a35b356cccc8880/tao/certificates/c16_pinned_v2"
+    type: "other"
+    location: "https://github.com/vidigoat/optimization-records/tree/1e8e7869fce3e273f3e0cdd59a35b356cccc8880/tao/certificates/c16_pinned_v2"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Prior starred 18-digit two-sided bounds [Pat2026d].
+  - title: "Certified lower bound for C_16 with the untruncated conditional extremal"
+    authors:
+      - "Kristian Julsgaard"
+    id: "https://github.com/Julsgaard/c16a-certificate/tree/1ee9ba32b4f5606d80b3b794956d72704defbe2b"
+    type: "other"
+    location: "https://github.com/Julsgaard/c16a-certificate/tree/1ee9ba32b4f5606d80b3b794956d72704defbe2b"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Prior starred lower bound 2.156225528* [J2026].
+  - title: "Independent replay of the [Pat2026c] bounds"
+    authors:
+      - "A. Canli"
+    id: "https://github.com/arhancanli/quantavane-replays/tree/f60ebca7d82b8dec263c9223a7412641eef0afd6"
+    type: "other"
+    location: "https://github.com/arhancanli/quantavane-replays/tree/f60ebca7d82b8dec263c9223a7412641eef0afd6"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Independent replay [Can2026].
+  - title: "Independent replay of the lower-bound trial function for C_16a"
+    authors:
+      - "presence1"
+    id: "https://github.com/presence1/optimizationproblems-cc/tree/c16fe56894c5c725faa9acb7c2743db31d25c304/verification/16a"
+    type: "other"
+    location: "https://github.com/presence1/optimizationproblems-cc/tree/c16fe56894c5c725faa9acb7c2743db31d25c304/verification/16a"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Independent replay [RPL2026].
+
+status:
+  scope: >-
+    Complete formal proof of BrezisGallouetC16a.c16a_bgw_two_sided_bound
+    on Mathlib v4.36.0 using only [propext, Classical.choice, Quot.sound], with
+    no sorry in the proof development (excluding the Comparator placeholder in
+    Challenge.lean).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Quot.sound"
+    - "Classical.choice"
+  main_results:
+    - declaration: "BrezisGallouetC16a.c16a_bgw_two_sided_bound"
+      file: "Solution.lean"
+      sorry_count: 0
+      axioms:
+        - "propext"
+        - "Quot.sound"
+        - "Classical.choice"
+      comparator_config: "comparator.json"
+
+automation:
+  methods:
+    - method: "agent"
+      prompting_notes: >-
+        AI assistants developed and revised the formal statements and proofs under the author's direction and used compiler diagnostics to repair mismatches.
+
+related_formalizations: []
+
+fidelity:
+  divergences: >-
+    Zero-mean H^2(T^2) functions on the 2D flat torus T^2 = R^2 / (2*pi*Z)^2
+    are represented directly by their square-summable Fourier coefficients
+    {c_k}_{k in Z^2} with c_(0,0) = 0, nonzero, and sum |k|^4 |c_k|^2 < inf,
+    evaluating u(x) = sum c_k exp(i k.x), ||grad u||_2^2 = 4*pi^2 sum |k|^2 |c_k|^2,
+    and ||lap u||_2^2 = 4*pi^2 sum |k|^4 |c_k|^2 (equivalent by Parseval's
+    identity). Limitation: the proved 50-decimal-digit bracket of width 10^-50
+    does not provide a closed-form symbolic expression for C_16a.
+
+review:
+  status: "unreviewed"
+  notes: >-
+    Machine-checked by Lean 4.36.0 and independent kernels as part of producing the work. No independent human or third-party referee report accompanies this formalization.
+
+alignment:
+  namespace: "BrezisGallouetC16a"
+  statements:
+    - source: "teorth/optimizationproblems constant 16a (50-digit two-sided bounds)"
+      lean: "BrezisGallouetC16a.c16a_bgw_two_sided_bound"
+      module: "Solution"
+      status: "proved"
+      note: >-
+        Proves IsValidBGWConstant c16aUB and forall L, IsValidBGWConstant L ->
+        c16aLB <= L with c16aUB - c16aLB = 10^-50.
+    - source: "Exact 1D Fourier row-sum identity for 2D lattice sum G(mu)"
+      lean: "BrezisGallouetC16a.bgwG_eq_rowSum"
+      module: "C16a.RowSumIdent"
+      status: "proved"
+      note: >-
+        Reduces the 2D lattice sum G(mu) over Z^2 \ {0} to an exact 1D row sum
+        using the Fourier series of cosh(s(x - pi)) on AddCircle (2*pi).
+    - source: "Exact 1D row-sum derivative identity G'(mu)"
+      lean: "BrezisGallouetC16a.bgwGDeriv_eq_rowSum"
+      module: "C16a.RowSumDeriv"
+      status: "proved"
+      note: >-
+        Differentiates bgwG_eq_rowSum term-by-term via smooth-series convergence.
+    - source: "Shifted-polynomial telescoping certificate for Hurwitz zeta tails"
+      lean: "BrezisGallouetC16a.checkHurwitzUpper_sound"
+      module: "C16a.HurwitzCore"
+      status: "proved"
+      note: >-
+        Verifies high-precision two-sided enclosures of N^(p-1) * zeta(p, N)
+        via nonnegative shifted integer polynomials and finite alternating
+        binomial envelopes without infinite-sum interchange.
+    - source: "Global peak concavity and analytic tail"
+      lean: "BrezisGallouetC16a.bgwPeak_le_of_concave"
+      module: "C16a.AnalyticCore"
+      status: "proved"
+      note: >-
+        Certifies the maximum on [3.9272, 3.9308] to 50 decimal digits via
+        completing-the-square concavity with linear multiplier mu(delta),
+        paired with a 111-interval coarse cover on [1, 2^22] and analytic tail
+        bgwPhi_tail_ge_2pow22 for delta >= 2^22.
+
+acknowledgements: >-
+  Built on Lean 4.36.0 and Mathlib v4.36.0. Builds upon the sharp
+  Brezis-Gallouet-Wainger literature of Brezis and Gallouet (1980),
+  Bartuccelli, Deane, and Zelik (2013), Morii, Sato, and Wadade (2010),
+  V. Patankar (2026), K. Julsgaard (2026), A. Canli (2026), and presence1 (2026).
