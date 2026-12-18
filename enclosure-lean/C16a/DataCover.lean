@@ -8,10 +8,6 @@ public import C16a.DataCoverR3
 public import C16a.DataPeak
 public import C16a.TailBound
 
-/-! # C16a.DataCover
-Assembles the complete upper bound `IsValidBGWConstant c16aUB` across `[1, ∞)`
-from the 5 certified cover shards, the 50-digit concave peak region, and the analytic tail.
--/
 
 @[expose] public section
 

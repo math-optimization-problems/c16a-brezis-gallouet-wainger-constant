@@ -3,18 +3,6 @@ module
 public import C16a.Spec
 public import C16a.RowSumDeriv
 
-/-!
-# C16a.AnalyticCore
-
-Core analytic theorems for `C_{16a}`:
-1. `evalTorus_sq_le_bgwG`: 2D Cauchy–Schwarz dual bound for every `u : ZeroMeanH2` and `μ > 0`.
-2. `bgwPhi_le_of_endpoints`: Endpoint-maximum theorem on `[δL, δR] ⊆ [1, ∞)` via monotonicity of `bgwPhi'`.
-3. `bgwPeak_le_of_concave`: Completing-the-square quadratic concavity bound on the peak interval `[δL, δR]`
-   with linear multiplier `μ(δ) = μ₀ + c₁ * (δ - δ₀)`.
-4. `lb_of_witness_mu`: Unconditional lower bound from the untruncated conditional extremal `u_μ ∈ ZeroMeanH2`.
-5. `bgwPhi_tail_le_of_ge`: Analytic large-`δ` tail bound for `δ ≥ 2^{20}` directly from `bgwG_eq_rowSum`
-   and `row_alg_tail_integral_le` (zero 2D lattice-point counting needed).
--/
 
 @[expose] public section
 
@@ -22,13 +10,9 @@ namespace BrezisGallouetC16a
 
 open Finset Set Filter Topology
 
-/-- Dual upper-bound objective `Φ_μ(δ) = (1/π) G(μ)(1 + μ δ) - log δ - log(1 + log δ)`. -/
 noncomputable def bgwPhi (μ δ : ℝ) : ℝ :=
   (1 / Real.pi) * bgwG μ * (1 + μ * δ) - Real.log δ - Real.log (1 + Real.log δ)
 
--- ==========================================================================
--- 1. Summability, Positivity & Cauchy–Schwarz Dual Bound
--- ==========================================================================
 
 theorem grad_summable (u : ZeroMeanH2) :
     Summable (fun k : ℤ × ℤ => kNormSq k * ‖u.coeff k‖ ^ 2) := by
@@ -96,11 +80,9 @@ theorem bgwG_pos {μ : ℝ} (hμ : 0 < μ) : 0 < bgwG μ := by
   have hpos : (0 : ℝ) < 1 / ((1 ^ 2 + 0 ^ 2) * (1 + μ * (1 ^ 2 + 0 ^ 2))) := by positivity
   exact lt_of_lt_of_le hpos hle
 
-/-- Core Cauchy–Schwarz dual bound for every `u : ZeroMeanH2`, `x : ℝ × ℝ`, and `μ > 0`. -/
 theorem evalTorus_sq_le_bgwG (u : ZeroMeanH2) (x : ℝ × ℝ) {μ : ℝ} (hμ : 0 < μ) :
     ‖evalTorus u x‖ ^ 2 ≤
       (1 / (4 * Real.pi)) * gradL2Sq u * ((1 / Real.pi) * bgwG μ * (1 + μ * freqRatio u)) := by
-  -- Step 1: `‖evalTorus u x‖ ≤ ∑' k, ‖u.coeff k‖`
   have hnorm_le : ‖evalTorus u x‖ ≤ ∑' k : ℤ × ℤ, ‖u.coeff k‖ := by
     unfold evalTorus
     have hterm_norm : ∀ k : ℤ × ℤ,
@@ -119,7 +101,6 @@ theorem evalTorus_sq_le_bgwG (u : ZeroMeanH2) (x : ℝ × ℝ) {μ : ℝ} (hμ :
         ≤ ∑' k : ℤ × ℤ, ‖u.coeff k * Complex.exp (Complex.I * ((k.1 : ℝ) * x.1 + (k.2 : ℝ) * x.2))‖ :=
           norm_tsum_le_tsum_norm hsumm_n
       _ = ∑' k : ℤ × ℤ, ‖u.coeff k‖ := by simp only [hterm_norm]
-  -- Step 2: AM-GM Cauchy–Schwarz: `(∑' k, ‖c_k‖)² ≤ bgwG μ * (S₁ + μ S₂)`
   set S1 := ∑' k : ℤ × ℤ, kNormSq k * ‖u.coeff k‖ ^ 2
   set S2 := ∑' k : ℤ × ℤ, (kNormSq k) ^ 2 * ‖u.coeff k‖ ^ 2
   have hS1_pos : 0 < S1 := by
@@ -202,7 +183,6 @@ theorem evalTorus_sq_le_bgwG (u : ZeroMeanH2) (x : ℝ × ℝ) {μ : ℝ} (hμ :
     field_simp [hpi.ne', hS1_pos.ne']
   linarith
 
-/-- Reduction of `IsValidBGWConstant L` to pointwise `bgwPhi` upper bounds on `δ ≥ 1`. -/
 theorem isValidBGWConstant_of_forall_delta {L : ℝ}
     (h : ∀ δ : ℝ, 1 ≤ δ → ∃ μ : ℝ, 0 < μ ∧ bgwPhi μ δ ≤ L) :
     IsValidBGWConstant L := by
@@ -217,9 +197,6 @@ theorem isValidBGWConstant_of_forall_delta {L : ℝ}
   have hfac : 0 ≤ (1 / (4 * Real.pi)) * gradL2Sq u := by positivity
   exact le_trans hcs (mul_le_mul_of_nonneg_left hle hfac)
 
--- ==========================================================================
--- 2. Convexity of `bgwPhi μ` on `[δL, δR] ⊆ [1, ∞)`
--- ==========================================================================
 
 private lemma hasDerivAt_bgwPhi (μ : ℝ) {δ : ℝ} (hδ : 1 ≤ δ) :
     HasDerivAt (bgwPhi μ)
@@ -238,7 +215,6 @@ private lemma hasDerivAt_bgwPhi (μ : ℝ) {δ : ℝ} (hδ : 1 ≤ δ) :
   refine htot.congr_deriv ?_
   field_simp [hδ0.ne', h1log.ne']
 
-/-- Convexity endpoint principle: for `1 ≤ δL ≤ δ ≤ δR`, `bgwPhi μ δ ≤ max (bgwPhi μ δL) (bgwPhi μ δR)`. -/
 theorem bgwPhi_le_of_endpoints {μ δL δR L : ℝ} (h1 : 1 ≤ δL)
     (hL : bgwPhi μ δL ≤ L) (hR : bgwPhi μ δR ≤ L) :
     ∀ δ ∈ Icc δL δR, bgwPhi μ δ ≤ L := by
@@ -279,21 +255,15 @@ theorem bgwPhi_le_of_endpoints {μ δL δR L : ℝ} (h1 : 1 ≤ δL)
       exact le_trans hge0 (hmono' δ t (le_trans h1 hδ.1) ht'.1)
     exact le_trans (hmono ⟨le_refl δ, hδ.2⟩ ⟨hδ.2, le_refl δR⟩ hδ.2) hR
 
--- ==========================================================================
--- 3. Linear-Multiplier Peak Concavity (Completing the Square!)
--- ==========================================================================
 
-/-- Peak slice `H(δ) = Φ_{μ₀ + c₁ (δ - δ₀)}(δ)`. -/
 noncomputable def bgwPeak (μ₀ δ₀ c₁ δ : ℝ) : ℝ :=
   bgwPhi (μ₀ + c₁ * (δ - δ₀)) δ
 
-/-- Exact first derivative `H'(δ)` of the linear-multiplier peak slice. -/
 noncomputable def bgwPeakDeriv (μ₀ δ₀ c₁ δ : ℝ) : ℝ :=
   let μ := μ₀ + c₁ * (δ - δ₀)
   (1 / Real.pi) * (c₁ * bgwGDeriv μ * (1 + μ * δ) + bgwG μ * (c₁ * δ + μ)) -
     1 / δ - 1 / (δ * (1 + Real.log δ))
 
-/-- Exact second derivative `H''(δ)` of the linear-multiplier peak slice. -/
 noncomputable def bgwPeakDeriv2 (μ₀ δ₀ c₁ δ : ℝ) : ℝ :=
   let μ := μ₀ + c₁ * (δ - δ₀)
   (1 / Real.pi) * (c₁ ^ 2 * bgwGDeriv2 μ * (1 + μ * δ) +
@@ -367,8 +337,6 @@ private lemma hasDerivAt_bgwPeakDeriv {μ₀ δ₀ c₁ δ : ℝ} (hδ : 1 ≤ �
   field_simp [hδ0.ne', h1log.ne', Real.pi_pos.ne']
   ring
 
-/-- Completing-the-square global peak bound: if `H''(δ) ≤ -m < 0` on `[δL, δR]` with `δ₀ ∈ [δL, δR]`,
-    then `∀ δ ∈ [δL, δR], H(δ) ≤ H(δ₀) + (H'(δ₀))² / (2 m)`! -/
 theorem bgwPeak_le_of_concave {μ₀ δ₀ c₁ δL δR m : ℝ} (hm : 0 < m)
     (h1 : 1 ≤ δL) (hδ₀ : δ₀ ∈ Icc δL δR)
     (hμ_pos : ∀ δ ∈ Icc δL δR, 0 < μ₀ + c₁ * (δ - δ₀))
@@ -430,7 +398,6 @@ theorem bgwPeak_le_of_concave {μ₀ δ₀ c₁ δL δR m : ℝ} (hm : 0 < m)
         linarith
       have := hanti ⟨le_refl δ, hle⟩ ⟨hle, le_refl δ₀⟩ hle
       linarith
-  -- Completing the square: `a * x - (m/2) * x^2 ≤ a^2 / (2 m)`!
   have hsq : 0 ≤ (m * (δ - δ₀) - bgwPeakDeriv μ₀ δ₀ c₁ δ₀) ^ 2 / (2 * m) := by positivity
   dsimp only [q] at hq_nn
   have halg : bgwPeakDeriv μ₀ δ₀ c₁ δ₀ * (δ - δ₀) - (m / 2) * (δ - δ₀) ^ 2 =
@@ -438,11 +405,7 @@ theorem bgwPeak_le_of_concave {μ₀ δ₀ c₁ δL δR m : ℝ} (hm : 0 < m)
     field_simp [hm.ne']; ring
   linarith
 
--- ==========================================================================
--- 4. Unconditional Lower Bound via the Untruncated Conditional Extremal `u_μ`
--- ==========================================================================
 
-/-- Untruncated conditional extremal `c_k = 1 / (|k|² (1 + μ |k|²))` in `ZeroMeanH2`. -/
 noncomputable def extremalH2 {μ : ℝ} (hμ : 0 < μ) : ZeroMeanH2 where
   coeff := fun k => if k = (0, 0) then 0 else ((1 / (kNormSq k * (1 + μ * kNormSq k)) : ℝ) : ℂ)
   mean_zero := by simp

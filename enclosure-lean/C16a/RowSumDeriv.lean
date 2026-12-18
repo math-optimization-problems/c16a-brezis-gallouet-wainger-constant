@@ -2,12 +2,6 @@ module
 
 public import C16a.RowSumIdent
 
-/-!
-# C16a.RowSumDeriv
-
-Proves the exact 1D row-sum identity `bgwGDeriv μ = bgwGDerivRowSum (1 / Real.sqrt μ)`
-for `μ > 0` by differentiating `bgwG_eq_rowSum` term-by-term via `hasDerivAt_tsum_of_isPreconnected`.
--/
 
 @[expose] public section
 
@@ -51,12 +45,10 @@ private lemma hasDerivAt_sTerm (n : ℕ) {μ : ℝ} (hμ : 0 < μ) :
   rw [hhalf, Real.rpow_neg hpos.le, ← Real.sqrt_eq_rpow]
   field_simp [hμ.ne', hsr_pos.ne']
 
-/-- Exact derivative of `bgwG` expressed as a 1D row sum (`μ > 0`). -/
 theorem bgwGDeriv_eq_rowSum {μ : ℝ} (hμ : 0 < μ) :
     bgwGDeriv μ = bgwGDerivRowSum (1 / Real.sqrt μ) := by
   set μ₀ := μ / 2
   have hμ₀ : 0 < μ₀ := by positivity
-  -- Term 1: x = 0 contribution `t0(z) = π²/3 + z - (π / a(z)) * (1 + 2 / (e^{2π a(z)} - 1))`
   let t0 : ℝ → ℝ := fun z =>
     Real.pi ^ 2 / 3 + z - (Real.pi / (1 / Real.sqrt z)) * (1 + 2 / (Real.exp (2 * Real.pi * (1 / Real.sqrt z)) - 1))
   have ht0_deriv : HasDerivAt t0
@@ -98,7 +90,6 @@ theorem bgwGDeriv_eq_rowSum {μ : ℝ} (hμ : 0 < μ) :
     have ha' : a ≠ 0 := ha.ne'
     field_simp [ha', hene]
     ring
-  -- Term 2: `algSum(z) = ∑' n, (1/(n+1) - 1/√((n+1)² + z⁻¹))`
   let algTerm : ℕ → ℝ → ℝ := fun n z =>
     1 / ((n + 1 : ℕ) : ℝ) - 1 / Real.sqrt (((n + 1 : ℕ) : ℝ) ^ 2 + z⁻¹)
   let algTerm' : ℕ → ℝ → ℝ := fun n z =>
@@ -140,7 +131,6 @@ theorem bgwGDeriv_eq_rowSum {μ : ℝ} (hμ : 0 < μ) :
       have heq : (fun n : ℕ => algTerm n μ) = algRowTerm (1 / Real.sqrt μ) := by
         funext n; unfold algTerm algRowTerm; rw [ha2]
       rw [heq]; exact summable_algRowTerm _
-  -- Term 3: `expSum(z) = ∑' n, (c_n - 1 / (s_n(z) * (e^{2π s_n(z)} - 1)))`
   let expTerm : ℕ → ℝ → ℝ := fun n z =>
     1 / (((n + 1 : ℕ) : ℝ) * (Real.exp (2 * Real.pi * ((n + 1 : ℕ) : ℝ)) - 1)) -
     1 / (Real.sqrt (((n + 1 : ℕ) : ℝ) ^ 2 + z⁻¹) *
@@ -204,7 +194,6 @@ theorem bgwGDeriv_eq_rowSum {μ : ℝ} (hμ : 0 < μ) :
         Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hsn_ge_x (by positivity))
       have hE_inv : (Real.exp (2 * Real.pi * sn))⁻¹ ≤ (Real.exp (-(2 * Real.pi))) ^ (n + 1) := by
         rw [hpow]; exact inv_anti₀ (Real.exp_pos _) hexp_mono
-      -- Bound both terms cleanly by `2 / E` and `8π / E`!
       have ht1 : 1 / (sn ^ 3 * (Real.exp (2 * Real.pi * sn) - 1)) ≤ 2 * (Real.exp (2 * Real.pi * sn))⁻¹ := by
         rw [← div_eq_mul_inv, div_le_div_iff₀ (by positivity) hE_pos]
         have hsn3 : 1 ≤ sn ^ 3 := one_le_pow₀ hsn1
@@ -242,7 +231,6 @@ theorem bgwGDeriv_eq_rowSum {μ : ℝ} (hμ : 0 < μ) :
       have heq : (fun n : ℕ => expTerm n μ) = expRowTerm (1 / Real.sqrt μ) := by
         funext n; unfold expTerm expRowTerm; simp only [ha2]
       rw [heq]; exact summable_expRowTerm _
-  -- Combine all three derivatives and equate with `hasDerivAt_bgwG hμ`!
   have hrow_deriv := (ht0_deriv.add (halg_deriv.const_mul (2 * Real.pi))).add (hexp_deriv.const_mul (4 * Real.pi))
   have hbgw_eq : bgwG =ᶠ[nhds μ] fun z =>
       t0 z + 2 * Real.pi * ∑' n : ℕ, algTerm n z + 4 * Real.pi * ∑' n : ℕ, expTerm n z := by

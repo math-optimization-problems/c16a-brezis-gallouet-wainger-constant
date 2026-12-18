@@ -8,15 +8,19 @@ project:
     unconditional two-sided 50-decimal-digit bounds on the sharp
     Brezis-Gallouet-Wainger remainder constant C_16a on the 2D flat torus:
     2.15622552815421295612277864548108101727619762889530 <= C_16a <=
-    2.15622552815421295612277864548108101727619762889531, improving on the
-    prior 18-digit candidate bounds of Patankar (2026, [Pat2026d]*) by 32
-    decimal digits on both sides. Combines an exact 1D Fourier row-sum
-    reduction of the 2D lattice sum G(mu), term-by-term differentiation,
-    scaled Hurwitz-zeta shifted-polynomial enclosures, local completing-the-square
-    concavity at the peak, a 111-interval coarse cover on [1, 2^22], and an
-    analytic tail bound for delta >= 2^22. All steps are proved in Lean 4.36.0
-    using only standard axioms [propext, Classical.choice, Quot.sound] without
-    native_decide.
+    2.15622552815421295612277864548108101727619762889531 (width 10^-50),
+    improving on the prior 18-digit two-sided candidate bounds of Patankar
+    (2026, [Pat2026d]*) by 32 decimal digits on both sides (a subsequent
+    pure-Python stdlib checker [Tir2026-16a]* extended the starred lower bound
+    to 80 digits outside Lean). Combines an exact 1D Fourier row-sum reduction
+    of the 2D lattice sum G(mu), term-by-term differentiation, order-dependent
+    scaled Hurwitz-zeta shifted-polynomial enclosures (peak and first 78
+    coarse-cover intervals), integral-comparison lattice-sum upper bounds via
+    evalGUpperIntegral (last 33 coarse-cover intervals), local
+    completing-the-square concavity at the peak, a 111-interval coarse cover on
+    [1, 2^22], and an analytic tail bound for delta >= 2^22. All steps are
+    proved in Lean 4.36.0 using only standard axioms [propext,
+    Classical.choice, Quot.sound] without native_decide.
   authors:
     - "G. Du"
   license: "CC-BY-NC-SA-4.0"
@@ -42,10 +46,12 @@ sources:
     author_endorsement: "participated"
     note: >-
       Original 50-decimal-digit two-sided rigorous proof combining exact 1D
-      row-sum reduction, scaled Hurwitz zeta enclosures, and local concavity.
-      Checked against teorth/optimizationproblems constants/16a.md (December 2026);
-      novelty relative to unpublished manuscripts outside indexed repositories
-      is not claimed.
+      row-sum reduction, scaled Hurwitz-zeta enclosures (with order-dependent
+      per-term widths at base 10^58 and base 10^20), integral-comparison upper
+      bounds (evalGUpperIntegral) on the last 33 cover intervals, and local
+      peak concavity. Checked against teorth/optimizationproblems
+      constants/16a.md as of 2026-12-18; novelty relative to unpublished
+      manuscripts outside indexed repositories is not claimed.
   - title: "Optimization Problems: Constant 16a (Brezis-Gallouet-Wainger remainder constant on the 2D torus)"
     contributors:
       - name: "Terence Tao"
@@ -161,6 +167,17 @@ sources:
     author_endorsement: "not-contacted"
     note: >-
       Independent replay [RPL2026].
+  - title: "80-digit zero-float lower bound for the Brezis-Gallouet-Wainger remainder constant C_16a"
+    authors:
+      - "Nakul Tiruviluamala"
+    id: "https://github.com/theslyprofessor/bgw-c16a-80digit/tree/79947c5b8cbf2b416b2bdd65e4cfc93e966fd5ee"
+    type: "other"
+    location: "https://github.com/theslyprofessor/bgw-c16a-80digit/tree/79947c5b8cbf2b416b2bdd65e4cfc93e966fd5ee"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Subsequent starred 80-digit lower bound [Tir2026-16a] (16 December 2026,
+      pure-Python stdlib checker, lower bound only, outside Lean).
 
 status:
   scope: >-
@@ -188,7 +205,13 @@ automation:
   methods:
     - method: "agent"
       prompting_notes: >-
-        AI assistants developed and revised the formal statements and proofs under the author's direction and used compiler diagnostics to repair mismatches.
+        AI assistants developed and revised the Lean 4.36.0 formalization and
+        documentation under the author's direction. Offline parameter search
+        (generating the peak witness, Hurwitz shifted-polynomial certificates,
+        and 111-interval cover data) was performed outside Lean and search
+        scripts are not included; all resulting intervals and inequalities are
+        checked inside Lean 4.36.0 using decide +kernel, decide, norm_num,
+        linarith, ring, positivity, and simp.
 
 related_formalizations: []
 
@@ -205,7 +228,8 @@ fidelity:
 review:
   status: "unreviewed"
   notes: >-
-    Machine-checked by Lean 4.36.0 and independent kernels as part of producing the work. No independent human or third-party referee report accompanies this formalization.
+    Machine-checked in Lean 4.36.0 under standard axioms only; no independent
+    human or third-party referee report accompanies this formalization.
 
 alignment:
   namespace: "BrezisGallouetC16a"
@@ -231,13 +255,28 @@ alignment:
       note: >-
         Differentiates bgwG_eq_rowSum term-by-term via smooth-series convergence.
     - source: "Shifted-polynomial telescoping certificate for Hurwitz zeta tails"
-      lean: "BrezisGallouetC16a.checkHurwitzUpper_sound"
-      module: "C16a.HurwitzCore"
+      lean: "BrezisGallouetC16a.checkHurwitzScaledIv_sound"
+      module: "C16a.CertEvalBase"
       status: "proved"
       note: >-
-        Verifies high-precision two-sided enclosures of N^(p-1) * zeta(p, N)
-        via nonnegative shifted integer polynomials and finite alternating
-        binomial envelopes without infinite-sum interchange.
+        Verifies order-dependent two-sided scaled enclosures of
+        N^(p-1) * zeta(p, N) via nonnegative shifted integer polynomials
+        (combining C16a.HurwitzCore.checkHurwitzUpper_sound and
+        checkHurwitzLower_sound), instantiated as C16a.DataHurwitz.hz58List_sound
+        (base 10^58, N = 120, p = 3..39 for the peak) and hz20List_sound
+        (base 10^20, N = 20, p = 3..19 for concavity and the first 78 cover
+        intervals) and paired with finite alternating Taylor envelopes
+        (binomHalf_alt_envelope).
+    - source: "Integral-comparison lattice-sum upper bound for large delta"
+      lean: "BrezisGallouetC16a.evalGUpperIntegral_sound"
+      module: "C16a.CertEval"
+      status: "proved"
+      note: >-
+        Certifies upper bounds on bgwG(mu) for the last 33 cover intervals
+        (delta in [10143/1000, 2^22]) at base 10^20 by combining N_int = 16
+        exact algebraic terms with the integral tail bound
+        log((16 + sqrt(16^2 + a^2)) / 32) and N_exp = 2 exponential upper terms
+        with geometric tail bound 2 / (534 * 535^2).
     - source: "Global peak concavity and analytic tail"
       lean: "BrezisGallouetC16a.bgwPeak_le_of_concave"
       module: "C16a.AnalyticCore"
@@ -245,11 +284,13 @@ alignment:
       note: >-
         Certifies the maximum on [3.9272, 3.9308] to 50 decimal digits via
         completing-the-square concavity with linear multiplier mu(delta),
-        paired with a 111-interval coarse cover on [1, 2^22] and analytic tail
-        bgwPhi_tail_ge_2pow22 for delta >= 2^22.
+        paired with a 111-interval coarse cover on [1, 2^22] (78 Hurwitz + 33
+        integral-comparison intervals) and analytic tail bgwPhi_tail_ge_2pow22
+        for delta >= 2^22.
 
 acknowledgements: >-
   Built on Lean 4.36.0 and Mathlib v4.36.0. Builds upon the sharp
   Brezis-Gallouet-Wainger literature of Brezis and Gallouet (1980),
   Bartuccelli, Deane, and Zelik (2013), Morii, Sato, and Wadade (2010),
-  V. Patankar (2026), K. Julsgaard (2026), A. Canli (2026), and presence1 (2026).
+  V. Patankar (2026), K. Julsgaard (2026), A. Canli (2026), presence1 (2026),
+  and N. Tiruviluamala (2026).

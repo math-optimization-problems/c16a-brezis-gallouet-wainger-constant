@@ -2,17 +2,6 @@ module
 
 public import C16a.CertEvalBase
 
-/-!
-# C16a.CertEval
-
-Computable `ScaledIv` evaluators and soundness theorems for:
-1. `evalGGdHurwitz`: arbitrary-precision enclosure of `(bgwG μ, bgwGDeriv μ)` using
-   the exact 1D row sum + scaled Hurwitz alternating tail (`algRow_tail_alt_bounds`,
-   `algDeriv_tail_alt_bounds`) + closed-form exponential tail (`expRowTerm_tail_bounds`,
-   `expDerivTerm_tail_bounds`).
-2. `evalGUpperIntegral`: fast universal upper bound on `bgwG μ` for arbitrary `μ > 0`
-   using `row_alg_tail_integral_le` + `expRowTerm_tail_bounds`.
--/
 
 @[expose] public section
 
@@ -33,9 +22,6 @@ theorem ScaledIv.scaleNat_sound {base : Nat} (k : Nat) {a : ScaledIv} {x : ℝ}
   · exact mul_le_mul_of_nonneg_left hlo hk
   · exact mul_le_mul_of_nonneg_left hhi hk
 
--- ==========================================================================
--- 1. Alternating Hurwitz Tail Evaluators (`G` and `G'`)
--- ==========================================================================
 
 def evalAlgTailGLoop (base : Nat) (u : ScaledIv) (hzList : List ScaledIv) :
     Nat → Nat → ScaledIv → ScaledIv → ScaledIv × ScaledIv
@@ -217,9 +203,6 @@ theorem evalAlgTailGdIv_sound {base N q : Nat} (hb : 0 < base) (hN : 1 ≤ N)
   have halt := algDeriv_tail_alt_bounds (a := a) hN q
   exact ⟨le_trans h0.1.1 halt.1, le_trans halt.2 h0.2.2⟩
 
--- ==========================================================================
--- 2. Finite Row Sum Evaluators (`algFin` & `expFin`)
--- ==========================================================================
 
 def evalAlgFinLoop (base : Nat) (a2Iv : ScaledIv) :
     Nat → List ScaledIv → ScaledIv → ScaledIv → Option (ScaledIv × ScaledIv)
@@ -406,9 +389,6 @@ private lemma evalExpFinLoop_sound {base exp_pow2m exp_m exp_K : Nat} (hb : 0 < 
     have hlen : idx + 1 + rest.length = idx + (sx :: rest).length := by simp; omega
     simpa [hlen] using hrec
 
--- ==========================================================================
--- 3. Combined Hurwitz Evaluator `(bgwG μ, bgwGDeriv μ)`
--- ==========================================================================
 
 def evalGGdHurwitz (base N_cut q N_exp exp_pow2m exp_m exp_K tailGUlp tailGdUlp : Nat)
     (piIv : ScaledIv) (hzList : List ScaledIv) (mu_n mu_d : Nat)
@@ -531,7 +511,6 @@ theorem evalGGdHurwitz_sound {base N_cut q N_exp exp_pow2m exp_m exp_K tailGUlp 
       field_simp [hene]; ring
     rw [heinv]; push_cast; ring
   rw [ht0_Gd_eq] at ht0_Gd
-  -- Unpack both finite-loop matches
   cases halg_m : evalAlgFinLoop base (ScaledIv.ofRat base (mu_d : Int) mu_n) 0 s_ws
       (ScaledIv.ofInt base 0) (ScaledIv.ofInt base 0) with
   | none => rw [halg_m] at heq; cases heq
@@ -572,7 +551,6 @@ theorem evalGGdHurwitz_sound {base N_cut q N_exp exp_pow2m exp_m exp_K tailGUlp 
           (∑' n : ℕ, 1 / (Real.sqrt (((n + 1 : ℕ) : ℝ) ^ 2 + a ^ 2)) ^ 3) := by
         rw [← (summable_algDerivTerm a).sum_add_tsum_nat_add (N_cut - 1)]
         exact ScaledIv.add_sound hAlgFin.2 hAlgTailGd
-      -- Exponential sums + rigorous tail bounds
       have hbr : (0 : ℝ) < (base : ℝ) := Nat.cast_pos.mpr hb
       have hSexpG : (⟨sexpG0.lo, sexpG0.hi + (tailGUlp : Int)⟩ : ScaledIv).contains base (∑' n : ℕ, expRowTerm a n) := by
         rw [← (summable_expRowTerm a).sum_add_tsum_nat_add N_exp]
@@ -613,9 +591,6 @@ theorem evalGGdHurwitz_sound {base N_cut q N_exp exp_pow2m exp_m exp_K tailGUlp 
           (ScaledIv.sub_sound ht0_Gd (ScaledIv.mul_sound hb (ScaledIv.mul_sound hb hpi ha4Iv) hSalgGd))
           (ScaledIv.mul_sound hb (ScaledIv.mul_sound hb h2pi ha4Iv) hSexpGd)
 
--- ==========================================================================
--- 4. Universal Integral Upper Bound on `bgwG μ` for Large `δ`
--- ==========================================================================
 
 def evalExpUpperLoop (base exp_pow2m exp_m exp_K : Nat) (piIv : ScaledIv) :
     Nat → Nat → ScaledIv → Option ScaledIv
@@ -758,7 +733,6 @@ theorem evalGUpperIntegral_sound {base N_int N_exp exp_pow2m exp_m exp_K log_pow
       simp only [decide_eq_true_eq, Option.some.injEq] at hnn heq
       subst heq
       have hbr : (0 : ℝ) < (base : ℝ) := Nat.cast_pos.mpr hb
-      -- 1) x = 0 upper bound
       have ht0_le : Real.pi ^ 2 / 3 + 1 / a ^ 2 - (Real.pi / a) * (1 + 2 / (Real.exp (2 * Real.pi * a) - 1)) ≤
           scaledVal base ((((piIv.sqr base).divNat 3).add (ScaledIv.ofRat base (mu_n : Int) mu_d)).sub
             (piIv.mul base (a_w.invPos base))).hi := by
@@ -772,7 +746,6 @@ theorem evalGUpperIntegral_sound {base N_int N_exp exp_pow2m exp_m exp_K log_pow
           have := Real.one_lt_exp_iff.mpr (by positivity : 0 < 2 * Real.pi * a); positivity
         have hpia : Real.pi * (1 / a) = Real.pi / a := by ring
         rw [h1a2]; linarith [hsub.2]
-      -- 2) Algebraic sum upper bound via `row_alg_tail_integral_le` at `N_int`
       have hAlgFin := evalAlgFinLoop_sound hb ha2Iv 0 s_ws _ _ _ _
         (by simpa using ScaledIv.ofInt_sound hb 0) (by simpa using ScaledIv.ofInt_sound hb 0) halg_m
       simp only [Nat.zero_add, hslen] at hAlgFin
@@ -817,7 +790,6 @@ theorem evalGUpperIntegral_sound {base N_int N_exp exp_pow2m exp_m exp_K log_pow
             scaledVal base (salgFin.hi + logTail_w.hi) := by
           unfold scaledVal; push_cast; rw [add_div]
         linarith
-      -- 3) Exponential sum upper bound
       have hExpFin := evalExpUpperLoop_sound hb hKe hpe hpi a N_exp 0 (ScaledIv.ofInt base 0) sexpFin
         (by unfold ScaledIv.ofInt scaledVal; simp) hexp_m
       simp only [Nat.zero_add] at hExpFin
@@ -829,7 +801,6 @@ theorem evalGUpperIntegral_sound {base N_int N_exp exp_pow2m exp_m exp_K log_pow
           have hcast : ((2 * base : Nat) : ℝ) ≤ ((tailGUlp * (534 * 535 ^ N_exp) : Nat) : ℝ) := by exact_mod_cast htg
           push_cast at hcast ⊢; linarith
         unfold scaledVal at hExpFin ⊢; push_cast; rw [add_div]; linarith [ht.2]
-      -- 4) Combine!
       have halg_nn : 0 ≤ ∑' n : ℕ, algRowTerm a n := tsum_nonneg fun n => by
         unfold algRowTerm
         have hx : (0 : ℝ) < ((n + 1 : ℕ) : ℝ) := by positivity

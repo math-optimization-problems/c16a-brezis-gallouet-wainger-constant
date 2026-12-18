@@ -3,12 +3,6 @@ module
 public import C16a.AnalyticCore
 public import C16a.TransIv
 
-/-!
-# C16a.TailBound
-
-Analytic upper bound `∀ δ ≥ 2^{22}, ∃ μ > 0, bgwPhi μ δ ≤ c16aUB` proved directly
-from `bgwG_eq_rowSum` and `row_alg_tail_integral_le` at `N = 16`, with `μ = 1 / (δ * log δ)`.
--/
 
 @[expose] public section
 
@@ -66,7 +60,6 @@ private lemma harmonic16_val :
   simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty]
   norm_num
 
-/-- Analytic bound `(1/π) bgwG μ ≤ log(1/μ) + 91/100` for all `0 < μ ≤ 1 / 7000²`. -/
 theorem bgwG_div_pi_tail_le {μ : ℝ} (hμ : 0 < μ) (hμ_small : μ ≤ 1 / (7000 : ℝ) ^ 2) :
     (1 / Real.pi) * bgwG μ ≤ Real.log (1 / μ) + 91 / 100 := by
   set a := 1 / Real.sqrt μ
@@ -81,7 +74,6 @@ theorem bgwG_div_pi_tail_le {μ : ℝ} (hμ : 0 < μ) (hμ_small : μ ≤ 1 / (7
   have ha2 : a ^ 2 = 1 / μ := by dsimp only [a]; rw [div_pow, one_pow, Real.sq_sqrt hμ.le]
   rw [bgwG_eq_rowSum hμ]
   unfold bgwGRowSum
-  -- 1) x = 0 term ≤ π² / 3
   have ht0 : Real.pi ^ 2 / 3 + 1 / a ^ 2 - (Real.pi / a) * (1 + 2 / (Real.exp (2 * Real.pi * a) - 1)) ≤
       Real.pi ^ 2 / 3 := by
     have hpi := pi_bounds_coarse.1
@@ -94,7 +86,6 @@ theorem bgwG_div_pi_tail_le {μ : ℝ} (hμ : 0 < μ) (hμ_small : μ ≤ 1 / (7
     have h2 : Real.pi / a ≤ (Real.pi / a) * (1 + 2 / (Real.exp (2 * Real.pi * a) - 1)) :=
       le_mul_of_one_le_right (by positivity) hcoth
     linarith
-  -- 2) Algebraic sum split at N = 16: `≤ H_16 - 5 log 2 + log a + 32 / a`
   have halg : ∑' n : ℕ, algRowTerm a n ≤
       (2436559 / 720720 : ℝ) - 5 * Real.log 2 + Real.log a + 32 / a := by
     have hsplit := ((summable_algRowTerm a).hasSum).tsum_eq
@@ -135,7 +126,6 @@ theorem bgwG_div_pi_tail_le {μ : ℝ} (hμ : 0 < μ) (hμ_small : μ ≤ 1 / (7
     have h16_pos : 0 ≤ 1 / Real.sqrt ((16 : ℝ) ^ 2 + a ^ 2) := by positivity
     have hh16 := harmonic16_val
     linarith
-  -- 3) Exponential sum ≤ 2 / (e^{2π} - 1) ≤ 2 / 399
   have hexp : ∑' n : ℕ, expRowTerm a n ≤ 2 / 399 := by
     have hr_pos : 0 < Real.exp (-(2 * Real.pi)) := Real.exp_pos _
     have hr_lt1 : Real.exp (-(2 * Real.pi)) < 1 := Real.exp_lt_one_iff.mpr (by linarith [Real.pi_pos])
@@ -175,7 +165,6 @@ theorem bgwG_div_pi_tail_le {μ : ℝ} (hμ : 0 < μ) (hμ_small : μ ≤ 1 / (7
     have h399 : 2 / (Real.exp (2 * Real.pi) - 1) ≤ 2 / 399 :=
       div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith [exp_two_pi_gt_400])
     linarith
-  -- Combine all three bounds and divide by `π`!
   have hpi := Real.pi_pos
   have hlog_a : 2 * Real.log a = Real.log (1 / μ) := by
     rw [← ha2, Real.log_pow]; norm_num
@@ -197,7 +186,6 @@ theorem bgwG_div_pi_tail_le {μ : ℝ} (hμ : 0 < μ) (hμ_small : μ ≤ 1 / (7
   simp only [ha_eq]
   linarith
 
-/-- Large-`δ` analytic tail: for ALL `δ ≥ 2^{22}`, there exists `μ > 0` with `bgwPhi μ δ ≤ c16aUB`. -/
 theorem bgwPhi_tail_ge_2pow22 {δ : ℝ} (hδ : (4194304 : ℝ) ≤ δ) :
     ∃ μ : ℝ, 0 < μ ∧ bgwPhi μ δ ≤ c16aUB := by
   have hδ_pos : 0 < δ := by linarith

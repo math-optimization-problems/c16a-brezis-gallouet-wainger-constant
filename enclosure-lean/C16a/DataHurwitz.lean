@@ -2,9 +2,6 @@ module
 
 public import C16a.CertVerify
 
-/-! # C16a.DataHurwitz
-Kernel-verified `Real.pi` brackets and scaled Hurwitz zeta enclosures `N^{p-1} ζ(p, N)`.
--/
 
 @[expose] public section
 

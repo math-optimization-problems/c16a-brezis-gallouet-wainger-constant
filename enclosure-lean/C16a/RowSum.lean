@@ -6,15 +6,6 @@ public import Mathlib.NumberTheory.ZetaValues
 public import Mathlib.Analysis.Calculus.SmoothSeries
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
-/-!
-# C16a.RowSum
-
-Exact 1D Fourier row-sum identity
-  `∑'_{n : ℤ} 1 / (n² + s²) = (π / s) * (1 + 2 / (exp(2π s) - 1))`
-for `s > 0`, and exact row-sum decomposition of the 2D lattice sum
-  `bgwG μ = ∑'_{k ∈ ℤ² \ {0}} 1 / (|k|² (1 + μ |k|²))`
-together with termwise derivatives `bgwGDeriv`, `bgwGDeriv2` and strict monotonicity.
--/
 
 @[expose] public section
 
@@ -22,9 +13,6 @@ namespace BrezisGallouetC16a
 
 open Finset Set Filter Topology
 
--- ==========================================================================
--- 1. Exact 1D Row Sum `∑_{n : ℤ} 1 / (n² + s²) = (π/s) coth(π s)`
--- ==========================================================================
 
 private lemma summable_int_inv_sq_add {s : ℝ} (hs : 0 < s) :
     Summable (fun n : ℤ => 1 / ((n : ℝ) ^ 2 + s ^ 2)) := by
@@ -40,7 +28,6 @@ private lemma summable_int_inv_sq_add {s : ℝ} (hs : 0 < s) :
   refine ⟨hnat, ?_⟩
   simpa using hnat
 
-/-- Exact 1D row sum via Fourier series of `x ↦ cosh(s(x - π))` on `AddCircle (2π)`. -/
 theorem hasSum_inv_sq_add {s : ℝ} (hs : 0 < s) :
     HasSum (fun n : ℤ => 1 / ((n : ℝ) ^ 2 + s ^ 2))
       ((Real.pi / s) * (1 + 2 / (Real.exp (2 * Real.pi * s) - 1))) := by
@@ -55,7 +42,6 @@ theorem hasSum_inv_sq_add {s : ℝ} (hs : 0 < s) :
     rw [h1, Real.cosh_neg]
   let f : C(AddCircle (2 * Real.pi), ℂ) :=
     ⟨AddCircle.liftIco (2 * Real.pi) 0 g, AddCircle.liftIco_zero_continuous hg_eq hg_cont.continuousOn⟩
-  -- Compute `fourierCoeff f n = (s * sinh(π s) / π) / (n² + s²)` by exact FTC!
   have hcoeff : ∀ n : ℤ,
       fourierCoeff (⇑f) n = (((s * Real.sinh (Real.pi * s) / Real.pi) / ((n : ℝ) ^ 2 + s ^ 2) : ℝ) : ℂ) := by
     intro n
@@ -78,7 +64,6 @@ theorem hasSum_inv_sq_add {s : ℝ} (hs : 0 < s) :
       have hpiC : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hpi.ne'
       push_cast; field_simp [hpiC]
     simp_rw [hfourier_eq]
-    -- Antiderivative `H(x) = ((s * sinh(s(x-π)) + I*n*cosh(s(x-π))) * e(x)) / (s² + n²)`
     let H : ℝ → ℂ := fun x =>
       ((s * Real.sinh (s * (x - Real.pi)) : ℂ) + Complex.I * (n : ℂ) * (Real.cosh (s * (x - Real.pi)) : ℂ)) *
         e x / (((n : ℝ) ^ 2 + s ^ 2 : ℝ) : ℂ)
@@ -195,7 +180,6 @@ theorem hasSum_inv_sq_add {s : ℝ} (hs : 0 < s) :
     rw [hstep, hratio]
   rwa [hrhs] at hdiv
 
-/-- Helper: combine `HasSum` on `ℕ` (nonnegative) and `ℕ` (negative `-(k+1)`) into `HasSum` on `ℤ`. -/
 theorem hasSum_int_of_nat_negSucc {f : ℤ → ℝ} {a b : ℝ}
     (hpos : HasSum (fun n : ℕ => f (n : ℤ)) a)
     (hneg : HasSum (fun n : ℕ => f (Int.negSucc n)) b) :
@@ -217,7 +201,6 @@ theorem hasSum_int_of_nat_negSucc {f : ℤ → ℝ} {a b : ℝ}
     cases s <;> simp [g1, g2, Equiv.intEquivNatSumNat]
   exact (Equiv.hasSum_iff Equiv.intEquivNatSumNat.symm).mp h12
 
-/-- Exact Basel sum over nonzero integers: `∑'_{n ≠ 0} 1 / n² = π² / 3`. -/
 theorem hasSum_inv_sq_ne_zero :
     HasSum (fun n : ℤ => if n = 0 then (0 : ℝ) else 1 / (n : ℝ) ^ 2) (Real.pi ^ 2 / 3) := by
   let g : ℤ → ℝ := fun n => if n = 0 then (0 : ℝ) else 1 / (n : ℝ) ^ 2
@@ -245,11 +228,7 @@ theorem hasSum_inv_sq_ne_zero :
   rw [hrhs] at htot
   exact htot
 
--- ==========================================================================
--- 2. 2D Lattice Sum `bgwG μ` and Derivatives `bgwGDeriv`, `bgwGDeriv2`
--- ==========================================================================
 
-/-- Squared Euclidean norm `|k|² = k₁² + k₂²` on `ℤ × ℤ`. -/
 def kNormSq (k : ℤ × ℤ) : ℝ := (k.1 : ℝ) ^ 2 + (k.2 : ℝ) ^ 2
 
 lemma kNormSq_ge_one {k : ℤ × ℤ} (hk : k ≠ (0, 0)) : 1 ≤ kNormSq k := by
@@ -268,7 +247,6 @@ lemma kNormSq_ge_one {k : ℤ × ℤ} (hk : k ≠ (0, 0)) : 1 ≤ kNormSq k := b
       nlinarith [sq_abs (k.2 : ℝ)]
     nlinarith [sq_nonneg (k.1 : ℝ)]
 
-/-- Summability of `1 / |k|⁴` over `ℤ² \ {0}`. -/
 theorem summable_inv_kNormSq_sq :
     Summable (fun k : ℤ × ℤ => if k = (0, 0) then (0 : ℝ) else 1 / (kNormSq k) ^ 2) := by
   have h1d : Summable (fun n : ℤ => 1 / ((n : ℝ) ^ 2 + 1)) := by
@@ -459,7 +437,6 @@ theorem bgwGDeriv2_antitone {μ₁ μ₂ : ℝ} (h₁ : 0 < μ₁) (hle : μ₁ 
     refine div_le_div_of_nonneg_left (by positivity) (by positivity) ?_
     exact pow_le_pow_left₀ (by positivity) (by nlinarith) 3
 
-/-- MVT upper bound on `G''(μ₂)` from `G'(μ₁)` and `G'(μ₂)` for `0 < μ₁ < μ₂`! -/
 theorem bgwGDeriv2_le_slope {μ₁ μ₂ : ℝ} (h₁ : 0 < μ₁) (hlt : μ₁ < μ₂) :
     bgwGDeriv2 μ₂ ≤ (bgwGDeriv μ₂ - bgwGDeriv μ₁) / (μ₂ - μ₁) := by
   have hcont : ContinuousOn bgwGDeriv (Icc μ₁ μ₂) :=

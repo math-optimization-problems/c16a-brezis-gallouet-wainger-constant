@@ -2,7 +2,6 @@ module
 
 public import C16a.DataHurwitz
 
-/-! # C16a.DataCoverR1 -/
 
 @[expose] public section
 

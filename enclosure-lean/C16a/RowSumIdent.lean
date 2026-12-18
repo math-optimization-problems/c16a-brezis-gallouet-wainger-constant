@@ -2,13 +2,6 @@ module
 
 public import C16a.RowSum
 
-/-!
-# C16a.RowSumIdent
-
-Exact 1D row-sum identities for `bgwG μ` and `bgwGDeriv μ` (`μ > 0`), expressing
-both 2D lattice sums in terms of `a = 1 / √μ`, the algebraic sum `∑ (1/x - 1/√(x² + a²))`
-(and `∑ 1/(x² + a²)^{3/2}`), and exponentially decaying `1/(e^{2π s} - 1)` sums.
--/
 
 @[expose] public section
 
@@ -16,23 +9,19 @@ namespace BrezisGallouetC16a
 
 open Finset Set Filter Topology
 
-/-- Algebraic row term `1/x - 1/√(x² + a²)`. -/
 noncomputable def algRowTerm (a : ℝ) (x : ℕ) : ℝ :=
   1 / ((x + 1 : ℕ) : ℝ) - 1 / Real.sqrt (((x + 1 : ℕ) : ℝ) ^ 2 + a ^ 2)
 
-/-- Exponential row term `1/(x(e^{2πx}-1)) - 1/(s_x(e^{2π s_x}-1))`. -/
 noncomputable def expRowTerm (a : ℝ) (x : ℕ) : ℝ :=
   1 / (((x + 1 : ℕ) : ℝ) * (Real.exp (2 * Real.pi * ((x + 1 : ℕ) : ℝ)) - 1)) -
   1 / (Real.sqrt (((x + 1 : ℕ) : ℝ) ^ 2 + a ^ 2) *
     (Real.exp (2 * Real.pi * Real.sqrt (((x + 1 : ℕ) : ℝ) ^ 2 + a ^ 2)) - 1))
 
-/-- Exact 1D row-sum expression for `bgwG μ` with `a = 1 / √μ`. -/
 noncomputable def bgwGRowSum (a : ℝ) : ℝ :=
   (Real.pi ^ 2 / 3 + 1 / a ^ 2 - (Real.pi / a) * (1 + 2 / (Real.exp (2 * Real.pi * a) - 1))) +
   2 * Real.pi * ∑' n : ℕ, algRowTerm a n +
   4 * Real.pi * ∑' n : ℕ, expRowTerm a n
 
-/-- Exact 1D row-sum expression for `bgwGDeriv μ` with `a = 1 / √μ`. -/
 noncomputable def bgwGDerivRowSum (a : ℝ) : ℝ :=
   1 - (Real.pi * a / 2) * (1 + 2 / (Real.exp (2 * Real.pi * a) - 1)) -
     2 * Real.pi ^ 2 * a ^ 2 * Real.exp (2 * Real.pi * a) / (Real.exp (2 * Real.pi * a) - 1) ^ 2 -
@@ -124,8 +113,6 @@ theorem summable_expRowTerm (a : ℝ) : Summable (expRowTerm a) := by
     rw [hsr]
   exact h0.sub (summable_expSingle a)
 
-/-- Exact row sum for a fixed nonzero `x : ℤ`:
-    `∑'_{y : ℤ} 1 / ((x²+y²)(1 + μ(x²+y²))) = π * (1/|x| - 1/√(x²+a²)) + 2π * (expTerm)`. -/
 private lemma hasSum_row_nonzero {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
     let a := 1 / Real.sqrt μ
     HasSum (fun y : ℤ => 1 / ((((n + 1 : ℕ) : ℝ) ^ 2 + (y : ℝ) ^ 2) *
@@ -168,7 +155,6 @@ private lemma hasSum_row_nonzero {μ : ℝ} (hμ : 0 < μ) (n : ℕ) :
   rw [hval] at hdiff
   exact hdiff.congr_fun fun y => (hterm y).symm
 
-/-- Exact `x = 0` row sum: `∑'_{y ≠ 0} 1/(y²(1+μ y²)) = π²/3 + 1/a² - (π/a) coth(π a)`. -/
 private lemma hasSum_row_zero {μ : ℝ} (hμ : 0 < μ) :
     let a := 1 / Real.sqrt μ
     HasSum (fun y : ℤ => if y = 0 then (0 : ℝ) else 1 / ((y : ℝ) ^ 2 * (1 + μ * (y : ℝ) ^ 2)))
@@ -178,7 +164,6 @@ private lemma hasSum_row_zero {μ : ℝ} (hμ : 0 < μ) :
   have ha2 : a ^ 2 = 1 / μ := by dsimp only [a]; rw [div_pow, one_pow, Real.sq_sqrt hμ.le]
   have h1 := hasSum_inv_sq_ne_zero
   have h2_all := hasSum_inv_sq_add ha
-  -- Subtract `y = 0` term (`1 / a²`) from `h2_all`!
   have h2_ne : HasSum (fun y : ℤ => if y = 0 then (0 : ℝ) else 1 / ((y : ℝ) ^ 2 + a ^ 2))
       ((Real.pi / a) * (1 + 2 / (Real.exp (2 * Real.pi * a) - 1)) - 1 / a ^ 2) := by
     have hsingle : HasSum (fun y : ℤ => if y = 0 then 1 / a ^ 2 else (0 : ℝ)) (1 / a ^ 2) :=
@@ -203,7 +188,6 @@ private lemma hasSum_row_zero {μ : ℝ} (hμ : 0 < μ) :
     field_simp [hμ.ne', hy2, hd2, hd3]
     ring
 
-/-- Main exact 1D row-sum identity for `bgwG μ` (`μ > 0`). -/
 theorem bgwG_eq_rowSum {μ : ℝ} (hμ : 0 < μ) :
     bgwG μ = bgwGRowSum (1 / Real.sqrt μ) := by
   set a := 1 / Real.sqrt μ
@@ -211,7 +195,6 @@ theorem bgwG_eq_rowSum {μ : ℝ} (hμ : 0 < μ) :
   let term : ℤ × ℤ → ℝ := fun k =>
     if k = (0, 0) then 0 else 1 / (kNormSq k * (1 + μ * kNormSq k))
   have hsumm : Summable term := summable_bgwG hμ
-  -- Fubini `∑' k : ℤ × ℤ, term k = ∑' x : ℤ, ∑' y : ℤ, term (x, y)`
   have hfub : bgwG μ = ∑' x : ℤ, ∑' y : ℤ, term (x, y) :=
     hsumm.tsum_prod' (fun x => hsumm.comp_injective (fun _ _ h => (Prod.ext_iff.mp h).2))
   rw [hfub]

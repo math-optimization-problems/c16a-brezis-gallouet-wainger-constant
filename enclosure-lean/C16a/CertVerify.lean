@@ -2,17 +2,6 @@ module
 
 public import C16a.CertEval
 
-/-!
-# C16a.CertVerify
-
-High-level certificate checkers and soundness proofs connecting `evalGGdHurwitz` /
-`evalGUpperIntegral` directly to:
-1. Unconditional 50-digit lower bound `∀ L, IsValidBGWConstant L → c16aLB ≤ L` (`lb_of_checkLB`).
-2. Peak concavity `bgwPeakDeriv2 ≤ -1/500` on `[39272/10000, 39308/10000]` (`peak_concave_of_check`).
-3. Global 50-digit peak upper bound on `[39272/10000, 39308/10000]` (`peak_ub_of_check`).
-4. Contiguous list-cover upper bound `∀ δ ∈ [start, end], ∃ μ > 0, bgwPhi μ δ ≤ c16aUB`
-   (`cover_ub_of_checkChain`) using flat `List CoverStep` (zero tree types).
--/
 
 @[expose] public section
 
@@ -35,9 +24,6 @@ lemma c16aUB_eq_scaled58 : c16aUB = scaledVal base58 ubTarget58 := by
 lemma scaled20_ub_le_c16aUB : scaledVal base20 ubTarget20 ≤ c16aUB := by
   unfold c16aUB scaledVal base20 ubTarget20; norm_num
 
--- ==========================================================================
--- 1. 50-Digit Unconditional Lower Bound Verifier
--- ==========================================================================
 
 def checkLB58 (piIv G_iv Gd_iv lnd_w ln1d_w : ScaledIv) (mu_n mu_d : Nat) : Bool :=
   let muIv := ScaledIv.ofRat base58 (mu_n : Int) mu_d
@@ -99,9 +85,6 @@ theorem lb_of_checkLB58 {piIv G_iv Gd_iv lnd_w ln1d_w : ScaledIv} {mu_n mu_d : N
   rw [c16aLB_eq_scaled58]
   exact le_trans (le_trans hsc hL.1) hlb
 
--- ==========================================================================
--- 2. Peak Concavity (`H''(δ) ≤ -1/500`) & 50-Digit Global Peak Upper Bound
--- ==========================================================================
 
 def c1Num : Int := -5357926
 def c1Den : Nat := 100000000
@@ -335,11 +318,7 @@ theorem peak_ub_of_check {piIv G_iv Gd_iv lnd0_w ln1d0_w : ScaledIv} {mu_n mu_d 
   rw [c16aUB_eq_scaled58]
   exact le_trans (le_trans hle1 hHub.2) hle2
 
--- ==========================================================================
--- 3. Contiguous Flat-List Cover Verifier (`[1, 3.9272]` and `[3.9308, 2^22]`)
--- ==========================================================================
 
-/-- Single cover interval `[dL, dR]` with rational multiplier `μ = mu_n / mu_d` and precomputed witnesses. -/
 structure CoverStep where
   dL_n : Nat
   dL_d : Nat
@@ -434,7 +413,6 @@ theorem checkCoverStep_sound {piIv20 : ScaledIv} {hz20 : List ScaledIv} {s : Cov
       ∃ μ : ℝ, 0 < μ ∧ bgwPhi μ δ ≤ c16aUB := by
   have hb : 0 < base20 := by unfold base20; positivity
   unfold checkCoverStep at hchk
-  -- Extract G_hi and soundness from whichever branch ran
   have hG_ex : ∃ gHi : Int,
       0 < (s.mu_n : ℝ) / (s.mu_d : ℝ) ∧
       bgwG ((s.mu_n : ℝ) / (s.mu_d : ℝ)) ≤ scaledVal base20 gHi ∧

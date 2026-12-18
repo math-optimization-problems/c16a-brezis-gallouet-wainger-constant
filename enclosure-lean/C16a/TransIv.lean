@@ -8,12 +8,6 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
-/-!
-# C16a.TransIv
-
-Arbitrary-precision enclosures for `Real.exp`, witness-checked `Real.log`, and `Real.pi`
-via alternating cosine Taylor brackets, using `ScaledIv`.
--/
 
 @[expose] public section
 
@@ -21,9 +15,6 @@ namespace BrezisGallouetC16a
 
 open Finset Set
 
--- ==========================================================================
--- 1. Exponential `Real.exp` and witness-checked `Real.log`
--- ==========================================================================
 
 def expSeriesLoop (base : Nat) (u : ScaledIv) : Nat → Nat → ScaledIv → ScaledIv → ScaledIv × ScaledIv
   | 0, _, term, acc => (term, acc)
@@ -177,9 +168,6 @@ theorem checkLogIv_sound {base pow2m m K : Nat} (hb : 0 < base) (hK : 0 < K)
     le_trans hx.2 (le_trans (div_le_div_of_nonneg_right (by exact_mod_cast hle2) hbr.le) heHi.1)
   exact ⟨(Real.le_log_iff_exp_le hrpos).mpr h1, (Real.log_le_iff_le_exp hrpos).mpr h2⟩
 
--- ==========================================================================
--- 2. Alternating Cosine Series & Arbitrary-Precision `Real.pi` Bracket
--- ==========================================================================
 
 noncomputable def cosPoly (n : Nat) (x : ℝ) : ℝ :=
   ∑ k ∈ range n, (-1 : ℝ) ^ k * x ^ (2 * k) / ((2 * k).factorial : ℝ)

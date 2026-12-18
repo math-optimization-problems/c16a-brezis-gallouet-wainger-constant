@@ -7,18 +7,6 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 public import Mathlib.Analysis.PSeries
 public import Mathlib.Topology.Algebra.InfiniteSum.Order
 
-/-!
-# C16a.HurwitzCore
-
-1. Computable shifted-polynomial telescoping verifier for Hurwitz zeta sums
-   `hurwitzTail p N = ∑' n : ℕ, 1 / ((N + n : ℕ) : ℝ) ^ p` (`p ≥ 2`, `N ≥ 1`).
-2. Elementary finite-order alternating Taylor envelopes for `(1 + u)^{-(2k+1)/2}` (`u ≥ 0`),
-   yielding finite-sum upper and lower brackets for both
-   `∑' n, (1/(N+n) - 1/√((N+n)² + a²))` and `∑' n, 1/((N+n)² + a²)^{3/2}`
-   without any infinite-sum interchange.
-3. Universal closed-form integral upper bound for `∑' n, (1/(N+n) - 1/√((N+n)² + a²))`
-   valid for all `a > 0` and `N ≥ 1`.
--/
 
 @[expose] public section
 
@@ -26,11 +14,7 @@ namespace BrezisGallouetC16a
 
 open Finset Set Filter Topology
 
--- ==========================================================================
--- 1. Shifted-Polynomial Telescoping Certificate for Hurwitz Zeta Tails
--- ==========================================================================
 
-/-- Hurwitz zeta tail `ζ(p, N) = ∑_{n=0}^∞ 1 / (N + n)^p`. -/
 noncomputable def hurwitzTail (p N : ℕ) : ℝ :=
   ∑' n : ℕ, ((N + n : ℕ) : ℝ)⁻¹ ^ p
 
@@ -43,7 +27,6 @@ theorem summable_hurwitzTail {p : ℕ} (hp : 2 ≤ p) (N : ℕ) :
   refine h2.congr fun n => ?_
   rw [Nat.add_comm, inv_pow]
 
-/-- Evaluate `∑_{k} cs[k] / x^(p - 1 + k) / D` as a real rational tail approximation. -/
 noncomputable def evalTailRat (p D : ℕ) (cs : List Int) (x : ℝ) : ℝ :=
   (∑ k ∈ range cs.length, (cs.getD k 0 : ℝ) / x ^ (p - 1 + k)) / (D : ℝ)
 
@@ -65,7 +48,6 @@ private lemma tendsto_evalTailRat_zero {p D : ℕ} (hp : 2 ≤ p) (cs : List Int
       exact hadd.congr fun n => (Finset.sum_range_succ _ m).symm
   simpa using (hsum cs.length).div_const (D : ℝ)
 
-/-- Telescoping upper bound: if `1/(N+n)^p ≤ F(N+n) - F(N+n+1)` for all `n`, then `ζ(p, N) ≤ F(N)`. -/
 theorem hurwitzTail_le_of_telescope {p N D : ℕ} (hp : 2 ≤ p) {cs : List Int}
     (hstep : ∀ n : ℕ, ((N + n : ℕ) : ℝ)⁻¹ ^ p ≤
       evalTailRat p D cs ((N + n : ℕ) : ℝ) - evalTailRat p D cs ((N + (n + 1) : ℕ) : ℝ)) :
@@ -91,7 +73,6 @@ theorem hurwitzTail_le_of_telescope {p N D : ℕ} (hp : 2 ≤ p) {cs : List Int}
     exact tendsto_const_nhds.sub hshift'
   simpa using le_of_tendsto_of_tendsto hlim1 hlim2 (Eventually.of_forall hpart)
 
-/-- Telescoping lower bound: if `F(N+n) - F(N+n+1) ≤ 1/(N+n)^p` for all `n`, then `F(N) ≤ ζ(p, N)`. -/
 theorem le_hurwitzTail_of_telescope {p N D : ℕ} (hp : 2 ≤ p) {cs : List Int}
     (hstep : ∀ n : ℕ, evalTailRat p D cs ((N + n : ℕ) : ℝ) - evalTailRat p D cs ((N + (n + 1) : ℕ) : ℝ) ≤
       ((N + n : ℕ) : ℝ)⁻¹ ^ p) :
@@ -117,7 +98,6 @@ theorem le_hurwitzTail_of_telescope {p N D : ℕ} (hp : 2 ≤ p) {cs : List Int}
     exact tendsto_const_nhds.sub hshift'
   simpa using le_of_tendsto_of_tendsto hlim2 hlim1 (Eventually.of_forall hpart)
 
--- Computable integer polynomial arithmetic in `t = x - N ≥ 0`
 
 def polyEval : List Int → ℝ → ℝ
   | [], _ => 0
@@ -255,9 +235,6 @@ lemma polyEval_nonneg_of_all_nonneg : ∀ (p : List Int),
     have hp : 0 ≤ polyEval p t := polyEval_nonneg_of_all_nonneg p h.2 ht
     nlinarith
 
-/-- Shifted numerator polynomial in `t = x - N` for
-    `D * x^deg * (x+1)^deg * (evalTailRat p D cs x - evalTailRat p D cs (x+1) - 1/x^p)`
-    computed via Horner accumulation and binary exponentiation. -/
 def hurwitzDiffPoly (p N D : ℕ) (cs : List Int) : List Int :=
   let deg := p - 1 + cs.length
   let px := [(N : Int), 1]
@@ -370,11 +347,7 @@ theorem checkHurwitzLower_sound {p N D : ℕ} {cs : List Int}
   have hc2 : ((N + (n + 1) : ℕ) : ℝ) = (N : ℝ) + (n : ℝ) + 1 := by push_cast; ring
   rw [hc1, hc2]; linarith
 
--- ==========================================================================
--- 2. Universal Alternating Taylor Envelope for `(1 + u)^{-(2k+1)/2}` (`u ≥ 0`)
--- ==========================================================================
 
-/-- Generalized binomial coefficient `C(k, m) = ∏_{j=0}^{m-1} (2(k+j)+1) / (2(j+1))`. -/
 noncomputable def binomHalf (k : ℕ) : ℕ → ℝ
   | 0 => 1
   | m + 1 => binomHalf k m * (((2 * (k + m) + 1 : ℕ) : ℝ) / ((2 * (m + 1) : ℕ) : ℝ))
@@ -434,7 +407,6 @@ private lemma hasDerivAt_binomAltSum_succ (k M : ℕ) (u : ℝ) :
     _ = -((-1 : ℝ) ^ m * ((((2 * k + 1 : ℕ) : ℝ) / 2) * binomHalf (k + 1) m) * u ^ m) := by rw [hs]
     _ = -(((2 * k + 1 : ℕ) : ℝ) / 2) * ((-1 : ℝ) ^ m * binomHalf (k + 1) m * u ^ m) := by ring
 
-/-- Exact alternating remainder sign for `(1 + u)^{-(2k+1)/2}` for ALL `u ≥ 0` and `k, M : ℕ`! -/
 theorem binomHalf_alt_envelope : ∀ (M k : ℕ) {u : ℝ}, 0 ≤ u →
     0 ≤ (-1 : ℝ) ^ M * ((1 + u) ^ (-(((2 * k + 1 : ℕ) : ℝ) / 2)) - binomAltSum k M u)
   | 0, k, u, hu => by
@@ -472,13 +444,7 @@ theorem binomHalf_alt_envelope : ∀ (M k : ℕ) {u : ℝ}, 0 ≤ u →
     have hge := hmono ⟨le_refl 0, hu⟩ ⟨hu, le_refl u⟩ hu
     rwa [hg0] at hge
 
--- ==========================================================================
--- 3. Universal Closed-Form Integral Upper Bound on `1/x - 1/√(x² + a²)`
--- ==========================================================================
 
-/-- For all `a > 0` and `x > 0`, `1/x - 1/√(x² + a²) ≤ log((x + √(x² + a²)) / (x - 1 + √((x - 1)² + a²)))`
-    Wait: simpler decreasing-function integral bound: for `N ≥ 1`,
-    `∑_{n=0}^∞ (1/(N+n) - 1/√((N+n)² + a²)) ≤ (1/N - 1/√(N² + a²)) + log((N + √(N² + a²)) / (2 * N))`! -/
 theorem row_alg_tail_integral_le {a : ℝ} (ha : 0 < a) {N : ℕ} (hN : 1 ≤ N) :
     ∑' n : ℕ, (1 / ((N + n : ℕ) : ℝ) - 1 / Real.sqrt (((N + n : ℕ) : ℝ) ^ 2 + a ^ 2)) ≤
       (1 / (N : ℝ) - 1 / Real.sqrt ((N : ℝ) ^ 2 + a ^ 2)) +
@@ -537,7 +503,6 @@ theorem row_alg_tail_integral_le {a : ℝ} (ha : 0 < a) {N : ℕ} (hN : 1 ≤ N)
         mul_le_mul hxy hsr_le hsrx.le hy.le
       exact mul_le_mul hm1 (by linarith) (by linarith) (by positivity)
     exact div_le_div_of_nonneg_left (by positivity) hden_pos hden_le
-  -- Step inequality: for n ≥ 1, f(N + n) ≤ F(N + n - 1) - F(N + n) by MVT!
   have hstep : ∀ n : ℕ,
       1 / ((N + (n + 1) : ℕ) : ℝ) - 1 / Real.sqrt (((N + (n + 1) : ℕ) : ℝ) ^ 2 + a ^ 2) ≤
         F ((N + n : ℕ) : ℝ) - F ((N + (n + 1) : ℕ) : ℝ) := by
@@ -555,7 +520,6 @@ theorem row_alg_tail_integral_le {a : ℝ} (ha : 0 < a) {N : ℕ} (hN : 1 ≤ N)
     rw [hsub1, div_one] at hmv
     have hle := hanti c ((N + (n + 1) : ℕ) : ℝ) (lt_trans hNpos hc.1) hc.2.le
     linarith
-  -- Partial sum bound and limit as K → ∞ (F(N + K) → log(1) = 0)
   have hpart : ∀ K : ℕ,
       ∑ n ∈ range (K + 1), (1 / ((N + n : ℕ) : ℝ) - 1 / Real.sqrt (((N + n : ℕ) : ℝ) ^ 2 + a ^ 2)) ≤
         (1 / (N : ℝ) - 1 / Real.sqrt ((N : ℝ) ^ 2 + a ^ 2)) +

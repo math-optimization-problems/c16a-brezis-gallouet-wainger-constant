@@ -2,38 +2,27 @@ module
 
 public import Mathlib.Analysis.Real.Sqrt
 
-/-!
-# C16a.ScaledIv
-
-Arbitrary-precision integer-scaled closed interval arithmetic (`ScaledIv = ⟨lo, hi⟩` at
-scaling `base > 0`) using only `Int` arithmetic and `Nat.div` for kernel-verified enclosures.
--/
 
 @[expose] public section
 
 namespace BrezisGallouetC16a
 
-/-- Closed interval `[lo / base, hi / base]` at positive integer scale `base`. -/
 structure ScaledIv where
   lo : Int
   hi : Int
 deriving Repr, DecidableEq
 
-/-- Real interpretation `n / base`. -/
 noncomputable def scaledVal (base : Nat) (n : Int) : ℝ :=
   (n : ℝ) / (base : ℝ)
 
-/-- Containment predicate `x ∈ [iv.lo / base, iv.hi / base]`. -/
 def ScaledIv.contains (base : Nat) (iv : ScaledIv) (x : ℝ) : Prop :=
   scaledVal base iv.lo ≤ x ∧ x ≤ scaledVal base iv.hi
 
-/-- Floor division `⌊a / d⌋` toward `-∞` for `d > 0`. -/
 def floorDivNat (a : Int) (d : Nat) : Int :=
   match a with
   | Int.ofNat m => Int.ofNat (m / d)
   | Int.negSucc m => Int.negSucc (m / d)
 
-/-- Ceiling division `⌈a / d⌉ = -⌊(-a) / d⌋` toward `+∞` for `d > 0`. -/
 def ceilDivNat (a : Int) (d : Nat) : Int :=
   -floorDivNat (-a) d
 

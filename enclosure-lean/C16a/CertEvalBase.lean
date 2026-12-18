@@ -3,15 +3,6 @@ module
 public import C16a.AnalyticCore
 public import C16a.TransIv
 
-/-!
-# C16a.CertEvalBase
-
-Foundational certificate-evaluation lemmas bridging `ScaledIv` arithmetic to:
-1. Scaled Hurwitz zeta tails `N^{p-1} * hurwitzTail p N` via `checkHurwitzUpper`/`checkHurwitzLower`.
-2. Alternating Hurwitz tail brackets for `∑' n, algRowTerm a (n + (N - 1))` and
-   `∑' n, 1 / (√((N + n)² + a²))^3` from `binomHalf_alt_envelope`.
-3. Closed-form exponential tail bounds for both `bgwG` and `bgwGDeriv` using `535 < exp(2π)`.
--/
 
 @[expose] public section
 
@@ -19,9 +10,6 @@ namespace BrezisGallouetC16a
 
 open Finset Set Filter Topology
 
--- ==========================================================================
--- 1. Tight Lower Bound `535 < exp(2π)` & Exponential Tail Enclosures
--- ==========================================================================
 
 theorem exp_two_pi_gt_535 : (535 : ℝ) < Real.exp (2 * Real.pi) := by
   have hb : (0 : Nat) < 10000000 := by omega
@@ -120,7 +108,6 @@ theorem expRowTerm_tail_bounds (a : ℝ) (K : ℕ) :
     have h2 : 2 * (1 / ((534 : ℝ) * (535 : ℝ) ^ K)) = 2 / ((534 : ℝ) * (535 : ℝ) ^ K) := by ring
     linarith
 
-/-- Exponential derivative summand in `bgwGDerivRowSum`. -/
 noncomputable def expDerivTerm (a : ℝ) (n : ℕ) : ℝ :=
   let s := Real.sqrt (((n + 1 : ℕ) : ℝ) ^ 2 + a ^ 2)
   1 / (s ^ 3 * (Real.exp (2 * Real.pi * s) - 1)) +
@@ -232,11 +219,7 @@ theorem expDerivTerm_tail_bounds (a : ℝ) (K : ℕ) :
     have h34 : 34 * (1 / ((534 : ℝ) * (535 : ℝ) ^ K)) = 34 / ((534 : ℝ) * (535 : ℝ) ^ K) := by ring
     linarith
 
--- ==========================================================================
--- 2. Scaled Hurwitz Zeta Enclosure Checker `N^{p-1} * hurwitzTail p N`
--- ==========================================================================
 
-/-- Evaluate `∑_{k} cs[k] / (D * N^k)` as a `ScaledIv` by exact rational accumulation. -/
 def evalScaledTailRatIv (base N D : Nat) (cs : List Int) : ScaledIv :=
   let rec loop : Nat → List Int → ScaledIv → ScaledIv
     | _, [], acc => acc
@@ -319,11 +302,7 @@ theorem checkHurwitzScaledIv_sound {base p N Du Dl : Nat} (hb : 0 < base)
       div_le_div_of_nonneg_right (by exact_mod_cast hhi) hbr.le
     exact le_trans (mul_le_mul_of_nonneg_left hup hNp) (le_trans hivu.2 h2)
 
--- ==========================================================================
--- 3. Alternating Hurwitz Tail Brackets for `algRowTerm` & `1 / s^3`
--- ==========================================================================
 
-/-- Exact rational numerator & denominator of `binomHalf 0 m = (2m-1)!! / (2m)!!`. -/
 def binom0Pair : ℕ → Nat × Nat
   | 0 => (1, 1)
   | m + 1 =>
@@ -375,7 +354,6 @@ lemma binomHalf_one_eq (m : ℕ) : binomHalf 1 m = ((2 * m + 1 : ℕ) : ℝ) * b
     rw [h1, h2]
     ring
 
-/-- Alternating Hurwitz tail bracket for `∑' n, algRowTerm a (n + (N - 1))` (`N ≥ 1`, `M_even = 2q`). -/
 theorem algRow_tail_alt_bounds {a : ℝ} {N : ℕ} (hN : 1 ≤ N) (q : ℕ) :
     let u := a ^ 2 / (N : ℝ) ^ 2
     (∑ m ∈ range (2 * q), (-1 : ℝ) ^ m * binomHalf 0 (m + 1) * u ^ (m + 1) *
@@ -470,7 +448,6 @@ theorem summable_algDerivTerm (a : ℝ) :
   rw [hidx, inv_pow, ← one_div]
   exact one_div_le_one_div_of_le (by positivity) (pow_le_pow_left₀ hx.le hsr 3)
 
-/-- Alternating Hurwitz tail bracket for `∑' n, 1 / (√((N + n)² + a²))^3` (`N ≥ 1`, `M_even = 2q`). -/
 theorem algDeriv_tail_alt_bounds {a : ℝ} {N : ℕ} (hN : 1 ≤ N) (q : ℕ) :
     let u := a ^ 2 / (N : ℝ) ^ 2
     (∑ m ∈ range (2 * q), (-1 : ℝ) ^ m * binomHalf 1 m * u ^ m *

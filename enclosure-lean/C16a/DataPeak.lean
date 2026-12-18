@@ -2,10 +2,6 @@ module
 
 public import C16a.DataHurwitz
 
-/-! # C16a.DataPeak
-50-digit unconditional lower bound, peak concavity (`H'' <= -1/500`), and global
-50-digit peak upper bound on `[39272/10000, 39308/10000]`.
--/
 
 @[expose] public section
 
